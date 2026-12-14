@@ -30,6 +30,47 @@ input,textarea{width:100%;border:1.5px solid #e5b8d2;border-radius:14px;padding:
 .post-admin button{margin-left:auto;background:none;border:0;color:#c4005f;font-weight:800}
 #previa{border-radius:16px;margin-top:12px;display:none;width:100%;aspect-ratio:4/3;object-fit:cover}
 .oculto{display:none!important}
+
+/* Dashboard, peças e estoque */
+.caixa{max-width:780px}
+.titulo-card{font-family:Archivo,'Arial Black',Arial,sans-serif;margin-bottom:6px}
+.nota{color:#7a6472;font-size:.92rem;margin:6px 0 4px}
+.ok-nota{color:#1e7d46;font-weight:600}
+.metricas{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.metrica{background:var(--creme);border:1px solid #ffd0e6;border-radius:16px;padding:14px 8px;text-align:center}
+.metrica strong{display:block;font-family:Archivo,'Arial Black',Arial,sans-serif;font-size:1.6rem;color:var(--rosa)}
+.metrica span{font-size:.74rem;font-weight:700;color:#7a6472;line-height:1.25;display:block}
+.metrica.alerta strong{color:#c4005f}
+@media(max-width:640px){.metricas{grid-template-columns:repeat(2,1fr)}.metrica:last-child{grid-column:span 2}}
+.alerta-box{background:#fff0f6;border:1.5px solid #ffb3d4;border-radius:14px;padding:12px 16px;margin-top:14px;font-size:.94rem}
+.alerta-box ul{margin:6px 0 0 18px}
+.grade-form{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:640px){.grade-form{grid-template-columns:1fr}}
+select{width:100%;border:1.5px solid #e5b8d2;border-radius:14px;padding:13px 16px;font:inherit;background:#fff}
+.previa-peca{border-radius:16px;margin-top:12px;width:100%;aspect-ratio:4/3;object-fit:cover}
+.oculto-x{display:none!important}
+.btn-sec{background:#fff;color:var(--preto);border:2px solid var(--preto)}
+.erro-form{color:#c4005f;font-weight:700;margin-top:12px}
+.filtros-admin{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:640px){.filtros-admin{grid-template-columns:1fr}}
+.filtros-admin input,.filtros-admin select{padding:11px 14px}
+.peca-admin{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f3d7e7;flex-wrap:wrap}
+.peca-admin:last-child{border:0}
+.peca-admin img,.sem-foto{width:56px;height:56px;object-fit:cover;border-radius:14px;flex:none}
+.sem-foto{display:grid;place-items:center;background:var(--creme);border:1px solid #ffd0e6;font-family:Archivo,sans-serif;font-weight:900;color:var(--rosa);font-size:1.3rem}
+.peca-info{flex:1;min-width:150px}
+.peca-info small{display:block;color:#888;margin:2px 0 6px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border-radius:999px;font-size:.7rem;font-weight:900;padding:3px 9px;background:#ffe3f1;color:#c4005f}
+.pill-ativo,.pill-ok{background:#e2f6e9;color:#1e7d46}
+.pill-baixo{background:#fff3d6;color:#9a6a00}
+.pill-esgotado{background:#ffe1e1;color:#b3261e}
+.pill-oculto{background:#eee;color:#666}
+.peca-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.estoque-ctrl{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #e5b8d2;border-radius:999px;padding:4px 8px}
+.estoque-ctrl button{background:var(--creme);border:0;border-radius:50%;width:28px;height:28px;font-weight:900;font-size:1rem;color:#c4005f}
+.btn-mini{background:#fff;border:1.5px solid var(--rosa);color:#c4005f;border-radius:999px;padding:8px 14px;font-weight:800}
+.btn-excluir{border-color:#e5b8d2;color:#b3261e}
 </style>
 </head>
 <body>
@@ -55,6 +96,61 @@ input,textarea{width:100%;border:1.5px solid #e5b8d2;border-radius:14px;padding:
     <div class="cartao oculto" id="central">
       <h3 style="font-family:Archivo">Novidades do seu painel</h3>
       <div id="lista-novidades"></div>
+    </div>
+
+
+    <div class="cartao">
+      <h3 class="titulo-card">Resumo da loja ♡</h3>
+      <div class="metricas">
+        <div class="metrica"><strong id="m-total">0</strong><span>Peças cadastradas</span></div>
+        <div class="metrica"><strong id="m-ativas">0</strong><span>Peças ativas</span></div>
+        <div class="metrica"><strong id="m-estoque">0</strong><span>Estoque total</span></div>
+        <div class="metrica alerta"><strong id="m-alertas">0</strong><span>Alertas de estoque</span></div>
+        <div class="metrica"><strong id="m-posts">0</strong><span>Postagens na vitrine</span></div>
+      </div>
+      <div id="lista-alertas"></div>
+    </div>
+
+    <div class="cartao">
+      <h3 class="titulo-card" id="titulo-form-peca">Cadastrar peça</h3>
+      <p class="nota">As peças da coleção já vêm cadastradas aqui, com estoque de exemplo pra você ajustar com os botões − e +. O preço fica em branco até você preencher — sem preço, a cliente confirma no WhatsApp. Peça ativa aparece na coleção da página neste aparelho; esgotada aparece marcada e oculta some da página.</p>
+      <form id="form-peca" novalidate>
+        <label for="p-nome">Nome da peça *</label>
+        <input id="p-nome" placeholder="Ex.: Conjunto Rosa Power" required>
+        <div class="grade-form">
+          <div><label for="p-cat">Categoria</label>
+          <input id="p-cat" list="lista-cats" placeholder="Ex.: Conjuntos"><datalist id="lista-cats"><option value="Conjuntos"><option value="Leggings"><option value="Tops"><option value="Macacões"><option value="Acessórios"></datalist></div>
+          <div><label for="p-status">Status</label>
+          <select id="p-status"><option value="ativo">Ativa (aparece na coleção)</option><option value="esgotado">Esgotada</option><option value="oculto">Oculta (não aparece)</option></select></div>
+          <div><label for="p-tamanhos">Tamanhos (separados por vírgula)</label>
+          <input id="p-tamanhos" placeholder="Ex.: P, M, G, GG"></div>
+          <div><label for="p-estoque">Estoque (quantidade)</label>
+          <input id="p-estoque" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 6"></div>
+          <div><label for="p-preco">Preço (opcional)</label>
+          <input id="p-preco" inputmode="decimal" placeholder="Ex.: 89,90 — em branco, confirma no WhatsApp"></div>
+          <div><label for="p-foto-url">Foto por link (opcional)</label>
+          <input id="p-foto-url" type="url" placeholder="https://..."></div>
+        </div>
+        <label for="p-foto-file">Foto da peça (enviar do aparelho)</label>
+        <input id="p-foto-file" type="file" accept="image/*">
+        <img id="p-previa" class="previa-peca oculto-x" alt="Prévia da foto da peça">
+        <label for="p-desc">Descrição curta (opcional)</label>
+        <textarea id="p-desc" rows="2" placeholder="Uma frase sobre a peça, do seu jeito."></textarea>
+        <button class="btn" type="submit" id="p-salvar">Salvar peça</button>
+        <button class="btn btn-sec oculto-x" type="button" id="p-cancelar">Cancelar edição</button>
+        <p class="erro-form oculto-x" id="p-erro"></p>
+      </form>
+    </div>
+
+    <div class="cartao">
+      <h3 class="titulo-card">Suas peças</h3>
+      <div class="filtros-admin">
+        <input id="busca-peca" type="search" placeholder="Buscar peça pelo nome...">
+        <select id="filtro-cat"><option value="">Todas as categorias</option></select>
+        <select id="filtro-status"><option value="">Todos os status</option><option value="ativo">Ativas</option><option value="esgotado">Esgotadas</option><option value="oculto">Ocultas</option><option value="baixo">Estoque baixo (até 2)</option></select>
+      </div>
+      <p class="nota" id="resumo-busca"></p>
+      <div id="lista-pecas"></div>
     </div>
 
     <div class="cartao">
@@ -96,8 +192,185 @@ function postsPadrao(){return[
 function lerPosts(){try{var p=JSON.parse(localStorage.getItem(CHAVE));return Array.isArray(p)&&p.length?p:postsPadrao();}catch(e){return postsPadrao();}}
 function salvarPosts(p){try{localStorage.setItem(CHAVE,JSON.stringify(p));}catch(e){}}
 
+
+/* ===== Peças, estoque e dashboard (padrão SL Presents adaptado) ===== */
+var CHAVE_PECAS="vfit_pecas_v1", CHAVE_REMOVIDAS="vfit_pecas_removidas_v1";
+var SEED_PECAS=[
+ {id:"base-1",nome:"Conjunto Rosa Power",cat:"Conjuntos",tamanhos:["P","M","G","GG"],estoque:8,preco:"",status:"ativo",desc:"Top + legging cintura alta, tecido que não marca.",foto:"",fotoKey:"foto2"},
+ {id:"base-2",nome:"Legging Pink Motion",cat:"Leggings",tamanhos:["P","M","G","GG"],estoque:6,preco:"",status:"ativo",desc:"Compressão na medida e bolso lateral pro celular.",foto:"",fotoKey:"foto3"},
+ {id:"base-3",nome:"Top Rosa Neon",cat:"Tops",tamanhos:["P","M","G","GG"],estoque:5,preco:"",status:"ativo",desc:"Sustentação firme pra treinar sem preocupação.",foto:"",fotoKey:"foto4"},
+ {id:"base-4",nome:"Macacão Fit Rosé",cat:"Macacões",tamanhos:["P","M","G","GG"],estoque:4,preco:"",status:"ativo",desc:"Peça única, modelagem que valoriza o corpo.",foto:"",fotoKey:"foto6"},
+ {id:"base-5",nome:"Conjunto Shorts Energy",cat:"Conjuntos",tamanhos:["P","M","G","GG"],estoque:7,preco:"",status:"ativo",desc:"Shorts + top, liberdade total de movimento.",foto:"",fotoKey:"foto7"},
+ {id:"base-6",nome:"Legging Black & Pink",cat:"Leggings",tamanhos:["P","M","G","GG"],estoque:6,preco:"",status:"ativo",desc:"Preto clássico com detalhe rosa VFit.",foto:"",fotoKey:"foto8"},
+ {id:"base-7",nome:"Top Cruzado Confort",cat:"Tops",tamanhos:["P","M","G","GG"],estoque:2,preco:"",status:"ativo",desc:"Costas cruzadas e bojo removível.",foto:"",fotoKey:"foto5"},
+ {id:"base-8",nome:"Macacão Curto Summer",cat:"Macacões",tamanhos:["P","M","G","GG"],estoque:5,preco:"",status:"ativo",desc:"Leve e fresquinho pros dias de calor.",foto:"",fotoKey:"foto1"},
+ {id:"base-9",nome:"Bolsa de Treino VFit",cat:"Acessórios",tamanhos:["Único"],estoque:3,preco:"",status:"ativo",desc:"Cabe garrafa, toalha e o look da troca.",foto:"",fotoKey:"foto4"}
+];
+var BASE_NOMES=SEED_PECAS.map(function(p){return norm(p.nome);});
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function statusEfetivo(p){if(p.status==="oculto")return"oculto";if(p.status==="esgotado"||Number(p.estoque||0)<=0)return"esgotado";return"ativo";}
+function lerPecas(){
+  try{var raw=localStorage.getItem(CHAVE_PECAS);
+    if(raw===null){localStorage.setItem(CHAVE_PECAS,JSON.stringify(SEED_PECAS));return SEED_PECAS.slice();}
+    var p=JSON.parse(raw);return Array.isArray(p)?p:[];
+  }catch(e){return SEED_PECAS.slice();}
+}
+function salvarPecas(p){try{localStorage.setItem(CHAVE_PECAS,JSON.stringify(p));return true;}catch(e){return false;}}
+function lerRemovidas(){try{return JSON.parse(localStorage.getItem(CHAVE_REMOVIDAS))||[];}catch(e){return[];}}
+function marcarRemovida(nome){var r=lerRemovidas();if(r.indexOf(norm(nome))<0){r.push(norm(nome));try{localStorage.setItem(CHAVE_REMOVIDAS,JSON.stringify(r));}catch(e){}}}
+function desmarcarRemovida(nome){try{localStorage.setItem(CHAVE_REMOVIDAS,JSON.stringify(lerRemovidas().filter(function(n){return n!==norm(nome);} )));}catch(e){}}
+function precoFmt(p){if(!p.preco)return"";var v=String(p.preco).trim();return /^r\$/i.test(v)?v:"R$ "+v;}
+function thumbPeca(p){return p.foto||F[p.fotoKey]||"";}
+
+function renderDash(){
+  var pecas=lerPecas();
+  var ativas=pecas.filter(function(p){return statusEfetivo(p)==="ativo";}).length;
+  var estoque=pecas.reduce(function(s,p){return s+Math.max(0,Number(p.estoque||0));},0);
+  var alertas=pecas.filter(function(p){return p.status!=="oculto"&&Number(p.estoque||0)<=2;});
+  document.getElementById("m-total").textContent=pecas.length;
+  document.getElementById("m-ativas").textContent=ativas;
+  document.getElementById("m-estoque").textContent=estoque;
+  document.getElementById("m-alertas").textContent=alertas.length;
+  document.getElementById("m-posts").textContent=lerPosts().length;
+  var box=document.getElementById("lista-alertas");
+  box.innerHTML=alertas.length?'<div class="alerta-box"><b>⚠ Estoque pedindo atenção:</b><ul>'+
+    alertas.map(function(p){return "<li>"+esc(p.nome)+" — "+(Number(p.estoque||0)<=0?"<b>esgotada</b>":"só <b>"+Number(p.estoque)+"</b> no estoque")+"</li>";}).join("")+"</ul></div>"
+    :'<p class="nota ok-nota">Estoque tranquilo: nenhuma peça com 2 ou menos.</p>';
+}
+function renderPecas(){
+  var pecas=lerPecas();
+  var selCat=document.getElementById("filtro-cat"), catAtual=selCat.value;
+  var cats=[];pecas.forEach(function(p){if(p.cat&&cats.indexOf(p.cat)<0)cats.push(p.cat);});
+  selCat.innerHTML='<option value="">Todas as categorias</option>'+cats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+"</option>";}).join("");
+  selCat.value=cats.indexOf(catAtual)>=0?catAtual:"";
+  var busca=norm(document.getElementById("busca-peca").value);
+  var fCat=selCat.value, fStatus=document.getElementById("filtro-status").value;
+  var lista=pecas.filter(function(p){
+    if(busca&&norm(p.nome).indexOf(busca)<0)return false;
+    if(fCat&&p.cat!==fCat)return false;
+    if(fStatus==="baixo"){if(!(p.status!=="oculto"&&Number(p.estoque||0)<=2))return false;}
+    else if(fStatus&&statusEfetivo(p)!==fStatus)return false;
+    return true;
+  });
+  document.getElementById("resumo-busca").textContent=lista.length+" de "+pecas.length+" peça(s)"+(busca||fCat||fStatus?" neste filtro.":". Toque em Editar para ajustar preço, foto e estoque.");
+  var rotulo={ativo:"Ativa",esgotado:"Esgotada",oculto:"Oculta"};
+  document.getElementById("lista-pecas").innerHTML=lista.length?lista.map(function(p){
+    var st=statusEfetivo(p), est=Math.max(0,Number(p.estoque||0));
+    var seloEst=est<=0?'<span class="pill pill-esgotado">Esgotada</span>':(est<=2?'<span class="pill pill-baixo">Estoque baixo: '+est+"</span>":'<span class="pill pill-ok">Estoque: '+est+"</span>");
+    var foto=thumbPeca(p);
+    return '<div class="peca-admin">'+(foto?'<img src="'+esc(foto)+'" alt="">':'<span class="sem-foto">'+esc((p.nome||"?").charAt(0))+"</span>")+
+      '<div class="peca-info"><b>'+esc(p.nome)+'</b><small>'+esc(p.cat||"Sem categoria")+(p.tamanhos&&p.tamanhos.length?" · Tam. "+esc(p.tamanhos.join(", ")):"")+(precoFmt(p)?" · "+esc(precoFmt(p)):" · preço no WhatsApp")+"</small>"+
+      '<span class="pills"><span class="pill pill-'+st+'">'+rotulo[st]+"</span>"+seloEst+"</span></div>"+
+      '<div class="peca-acoes"><span class="estoque-ctrl"><button type="button" data-acao="menos" data-id="'+esc(p.id)+'" aria-label="Diminuir estoque">−</button><b>'+est+'</b><button type="button" data-acao="mais" data-id="'+esc(p.id)+'" aria-label="Aumentar estoque">+</button></span>'+
+      '<button type="button" class="btn-mini" data-acao="editar" data-id="'+esc(p.id)+'">Editar</button>'+
+      '<button type="button" class="btn-mini btn-excluir" data-acao="excluir" data-id="'+esc(p.id)+'">Excluir</button></div></div>';
+  }).join(""):'<p class="nota">Nenhuma peça encontrada. Ajuste a busca ou cadastre uma peça nova acima.</p>';
+}
+function renderTudo(){renderDash();renderPecas();}
+
+var editandoId=null, fotoAtual="";
+function mostrarPrevia(src){var img=document.getElementById("p-previa");if(src){img.src=src;img.classList.remove("oculto-x");}else{img.removeAttribute("src");img.classList.add("oculto-x");}}
+function limparFormPeca(){
+  editandoId=null;fotoAtual="";
+  ["p-nome","p-cat","p-tamanhos","p-estoque","p-preco","p-foto-url","p-desc"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("p-status").value="ativo";
+  document.getElementById("p-foto-file").value="";
+  document.getElementById("titulo-form-peca").textContent="Cadastrar peça";
+  document.getElementById("p-salvar").textContent="Salvar peça";
+  document.getElementById("p-cancelar").classList.add("oculto-x");
+  document.getElementById("p-erro").classList.add("oculto-x");
+  mostrarPrevia("");
+}
+function erroForm(msg){var e=document.getElementById("p-erro");e.textContent=msg;e.classList.remove("oculto-x");}
+document.getElementById("p-foto-file").onchange=function(ev){
+  var arq=ev.target.files[0];if(!arq)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=900, escala=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");c.width=Math.round(img.width*escala);c.height=Math.round(img.height*escala);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      fotoAtual=c.toDataURL("image/jpeg",0.82);
+      document.getElementById("p-foto-url").value="";mostrarPrevia(fotoAtual);
+    };
+    img.onerror=function(){fotoAtual=leitor.result;mostrarPrevia(fotoAtual);};
+    img.src=leitor.result;
+  };
+  leitor.readAsDataURL(arq);
+};
+document.getElementById("p-foto-url").oninput=function(ev){fotoAtual=ev.target.value.trim();mostrarPrevia(fotoAtual);};
+document.getElementById("p-cancelar").onclick=limparFormPeca;
+document.getElementById("form-peca").onsubmit=function(ev){
+  ev.preventDefault();
+  var nome=document.getElementById("p-nome").value.trim();
+  if(!nome){erroForm("Dê um nome para a peça antes de salvar.");return;}
+  var estoque=parseInt(document.getElementById("p-estoque").value,10);
+  if(isNaN(estoque)||estoque<0)estoque=0;
+  var dados={
+    nome:nome,
+    cat:document.getElementById("p-cat").value.trim(),
+    tamanhos:document.getElementById("p-tamanhos").value.split(",").map(function(t){return t.trim();}).filter(Boolean),
+    estoque:estoque,
+    preco:document.getElementById("p-preco").value.trim(),
+    status:document.getElementById("p-status").value,
+    desc:document.getElementById("p-desc").value.trim(),
+    foto:fotoAtual
+  };
+  var pecas=lerPecas();
+  if(editandoId){
+    var atual=pecas.filter(function(p){return p.id===editandoId;})[0];
+    if(atual&&norm(atual.nome)!==norm(nome)&&BASE_NOMES.indexOf(norm(atual.nome))>=0)marcarRemovida(atual.nome);
+    pecas=pecas.map(function(p){return p.id===editandoId?Object.assign({},p,dados):p;});
+  }else{
+    dados.id="peca-"+Date.now();pecas.unshift(dados);
+  }
+  desmarcarRemovida(nome);
+  if(!salvarPecas(pecas)){erroForm("Não coube salvar neste aparelho (foto muito grande?). Tente uma foto menor.");return;}
+  limparFormPeca();renderTudo();
+  document.getElementById("lista-pecas").scrollIntoView({behavior:"smooth",block:"start"});
+};
+["busca-peca","filtro-cat","filtro-status"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",renderPecas);
+  document.getElementById(id).addEventListener("change",renderPecas);
+});
+document.getElementById("lista-pecas").onclick=function(ev){
+  var btn=ev.target.closest("[data-acao]");if(!btn)return;
+  var id=btn.dataset.id, acao=btn.dataset.acao, pecas=lerPecas();
+  var peca=pecas.filter(function(p){return p.id===id;})[0];if(!peca)return;
+  if(acao==="mais"||acao==="menos"){
+    peca.estoque=Math.max(0,Number(peca.estoque||0)+(acao==="mais"?1:-1));
+    if(peca.estoque>0&&peca.status==="esgotado")peca.status="ativo";
+    salvarPecas(pecas);renderTudo();return;
+  }
+  if(acao==="excluir"){
+    if(!confirm('Excluir "'+peca.nome+'" das suas peças?'))return;
+    if(BASE_NOMES.indexOf(norm(peca.nome))>=0)marcarRemovida(peca.nome);
+    salvarPecas(pecas.filter(function(p){return p.id!==id;}));
+    if(editandoId===id)limparFormPeca();
+    renderTudo();return;
+  }
+  if(acao==="editar"){
+    editandoId=id;fotoAtual=peca.foto||"";
+    document.getElementById("p-nome").value=peca.nome||"";
+    document.getElementById("p-cat").value=peca.cat||"";
+    document.getElementById("p-tamanhos").value=(peca.tamanhos||[]).join(", ");
+    document.getElementById("p-estoque").value=Number(peca.estoque||0);
+    document.getElementById("p-preco").value=peca.preco||"";
+    document.getElementById("p-status").value=peca.status||"ativo";
+    document.getElementById("p-desc").value=peca.desc||"";
+    document.getElementById("p-foto-url").value=/^https?:/i.test(fotoAtual)?fotoAtual:"";
+    mostrarPrevia(thumbPeca(peca));
+    document.getElementById("titulo-form-peca").textContent="Editar peça";
+    document.getElementById("p-salvar").textContent="Salvar alterações";
+    document.getElementById("p-cancelar").classList.remove("oculto-x");
+    document.getElementById("form-peca").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+};
+
 var telaLogin=document.getElementById("tela-login"),painel=document.getElementById("painel");
-function mostrarPainel(){telaLogin.classList.add("oculto");painel.classList.remove("oculto");renderPosts();renderNovidades();}
+function mostrarPainel(){telaLogin.classList.add("oculto");painel.classList.remove("oculto");renderPosts();renderNovidades();renderTudo();}
 if(localStorage.getItem(SESSAO)==="1"){mostrarPainel();}
 
 document.getElementById("form-login").onsubmit=function(ev){
@@ -146,16 +419,16 @@ document.getElementById("form-post").onsubmit=function(ev){
   salvarPosts(posts);
   document.getElementById("legenda").value="";fotoData="";
   document.getElementById("previa").style.display="none";document.getElementById("foto").value="";
-  renderPosts();alert("Post publicado na vitrine! ♡");
+  renderPosts();renderDash();alert("Post publicado na vitrine! ♡");
 };
 function renderPosts(){
   var el=document.getElementById("posts-admin");el.innerHTML="";
   lerPosts().forEach(function(post){
     var d=document.createElement("div");d.className="post-admin";
-    d.innerHTML='<img alt=""><span>'+post.legenda+"<br><small>♥ "+post.curtidas+" · "+post.comentarios.length+" comentários</small></span>";
+    d.innerHTML='<img alt=""><span>'+esc(post.legenda)+"<br><small>♥ "+post.curtidas+" · "+post.comentarios.length+" comentários</small></span>";
     d.querySelector("img").src=post.fotoData||F[post.foto]||"";
     var rm=document.createElement("button");rm.textContent="excluir";
-    rm.onclick=function(){salvarPosts(lerPosts().filter(function(p){return p.id!==post.id;}));renderPosts();};
+    rm.onclick=function(){salvarPosts(lerPosts().filter(function(p){return p.id!==post.id;}));renderPosts();renderDash();};
     d.appendChild(rm);el.appendChild(d);
   });
 }

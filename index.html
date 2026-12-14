@@ -61,6 +61,8 @@ h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;fo
 .tam{border:1.5px solid #e5b8d2;background:#fff;border-radius:10px;padding:6px 11px;font-weight:700;font-size:.85rem}
 .tam.sel{background:var(--preto);color:#fff;border-color:var(--preto)}
 .add{width:100%;background:var(--rosa);color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800}
+.add:disabled{opacity:.5;cursor:not-allowed}
+.peca .preco{color:var(--rosa);font-weight:900;font-size:1.05rem;margin:0 0 10px}
 .vitrine{background:var(--preto);color:#fff;max-width:none}
 .vitrine-in{max-width:1180px;margin:auto}
 .vitrine .sub{color:#ffc7e0}
@@ -205,19 +207,56 @@ var PECAS=[
 ];
 var filtro="todas", sacola=[];
 
-var catsEl=document.getElementById("cats");
-CATS.forEach(function(c){
-  var b=document.createElement("button");b.className="cat";b.dataset.cat=c[0];
-  b.textContent=c[1];
-  b.onclick=function(){filtro=c[0];render();document.getElementById("colecao").scrollIntoView({behavior:"smooth"});};
-  catsEl.appendChild(b);
-});
-var filtrosEl=document.getElementById("filtros");
-[["todas","Todas"]].concat(CATS.map(function(c){return[c[0],c[1]];})).forEach(function(c){
-  var b=document.createElement("button");b.className="filtro";b.dataset.cat=c[0];b.textContent=c[1];
-  b.onclick=function(){filtro=c[0];render();};
-  filtrosEl.appendChild(b);
-});
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function lerPecasAdmin(){try{var p=JSON.parse(localStorage.getItem("vfit_pecas_v1"));return Array.isArray(p)?p:null;}catch(e){return null;}}
+function removidasAdmin(){try{return JSON.parse(localStorage.getItem("vfit_pecas_removidas_v1"))||[];}catch(e){return[];}}
+var CAT_LABEL={conjuntos:"Conjuntos",leggings:"Leggings",tops:"Tops",macacoes:"Macacões",acessorios:"Acessórios"};
+function catChave(cat){return norm(cat).replace(/\s+/g,"-")||"outras";}
+function precoFmt(v){if(!v)return"";v=String(v).trim();return /^r\$/i.test(v)?v:"R$ "+v;}
+/* Peças do painel (mesmo aparelho/navegador) entram na coleção:
+   ativa aparece, esgotada aparece marcada, oculta some. */
+function pecasPublicas(){
+  var admin=lerPecasAdmin(), removidas=removidasAdmin(), lista=[], nomesAdmin={};
+  if(admin)admin.forEach(function(p){
+    nomesAdmin[norm(p.nome)]=1;
+    if(p.status==="oculto")return;
+    var base=PECAS.filter(function(b){return norm(b.nome)===norm(p.nome);})[0];
+    var chave=catChave(p.cat||(base?CAT_LABEL[base.cat]:""));
+    lista.push({nome:p.nome,cat:chave,catLabel:p.cat||(base?CAT_LABEL[base.cat]:chave),
+      desc:p.desc||(base?base.desc:""),preco:precoFmt(p.preco),
+      esgotado:p.status==="esgotado"||Number(p.estoque||0)<=0,
+      fotoSrc:p.foto||(base?F[base.foto]:""),fotoLoja:!!p.foto,
+      tamanhos:(p.tamanhos&&p.tamanhos.length)?p.tamanhos:(chave==="acessorios"?["Único"]:["P","M","G","GG"])});
+  });
+  PECAS.forEach(function(b){
+    if(nomesAdmin[norm(b.nome)]||removidas.indexOf(norm(b.nome))>=0)return;
+    lista.push({nome:b.nome,cat:b.cat,catLabel:CAT_LABEL[b.cat],desc:b.desc,preco:"",esgotado:false,
+      fotoSrc:F[b.foto]||"",fotoLoja:false,tamanhos:b.cat==="acessorios"?["Único"]:["P","M","G","GG"]});
+  });
+  return lista;
+}
+function catsPublicas(){
+  var cats=CATS.slice(), vistos={};
+  cats.forEach(function(c){vistos[c[0]]=1;});
+  pecasPublicas().forEach(function(p){if(!vistos[p.cat]){vistos[p.cat]=1;cats.push([p.cat,p.catLabel||p.cat]);}});
+  return cats;
+}
+var catsEl=document.getElementById("cats"), filtrosEl=document.getElementById("filtros");
+function montarFiltros(){
+  catsEl.innerHTML="";filtrosEl.innerHTML="";
+  catsPublicas().forEach(function(c){
+    var b=document.createElement("button");b.className="cat";b.dataset.cat=c[0];b.textContent=c[1];
+    b.onclick=function(){filtro=c[0];render();document.getElementById("colecao").scrollIntoView({behavior:"smooth"});};
+    catsEl.appendChild(b);
+  });
+  [["todas","Todas"]].concat(catsPublicas()).forEach(function(c){
+    var b=document.createElement("button");b.className="filtro";b.dataset.cat=c[0];b.textContent=c[1];
+    b.onclick=function(){filtro=c[0];render();};
+    filtrosEl.appendChild(b);
+  });
+}
+montarFiltros();
 
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("mostra");setTimeout(function(){t.classList.remove("mostra");},2400);}
 
@@ -225,18 +264,22 @@ function render(){
   document.querySelectorAll(".filtro").forEach(function(b){b.classList.toggle("ativa",b.dataset.cat===filtro);});
   document.querySelectorAll(".cat").forEach(function(b){b.classList.toggle("ativa",b.dataset.cat===filtro);});
   var grade=document.getElementById("grade");grade.innerHTML="";
-  PECAS.filter(function(p){return filtro==="todas"||p.cat===filtro;}).forEach(function(p){
+  var lista=pecasPublicas().filter(function(p){return filtro==="todas"||p.cat===filtro;});
+  if(!lista.length){grade.innerHTML="<p>Nenhuma peça nesta categoria no momento. Chama a gente no WhatsApp que a gente te mostra as novidades!</p>";return;}
+  lista.forEach(function(p){
     var card=document.createElement("article");card.className="peca";
-    var tamanhos=p.cat==="acessorios"?["Único"]:["P","M","G","GG"];
-    card.innerHTML='<div class="peca-foto"><img alt="'+p.nome+' (foto ilustrativa)"><span class="tag">Foto ilustrativa</span></div>'+
-      '<div class="peca-corpo"><h3>'+p.nome+'</h3><p>'+p.desc+'</p>'+
-      '<div class="tamanhos">'+tamanhos.map(function(t,i){return '<button class="tam'+(i===1||tamanhos.length===1?" sel":"")+'" data-tam="'+t+'">'+t+"</button>";}).join("")+"</div>"+
-      '<button class="add">Colocar na sacola</button></div>';
-    card.querySelector("img").src=F[p.foto]||"";
+    var tag=p.esgotado?"Esgotado":(p.fotoLoja?"Foto da loja":"Foto ilustrativa");
+    card.innerHTML='<div class="peca-foto"><img alt="'+esc(p.nome)+'"><span class="tag">'+tag+'</span></div>'+
+      '<div class="peca-corpo"><h3>'+esc(p.nome)+'</h3>'+(p.desc?"<p>"+esc(p.desc)+"</p>":"")+
+      (p.preco?'<p class="preco">'+esc(p.preco)+"</p>":"")+
+      '<div class="tamanhos">'+p.tamanhos.map(function(t,i){return '<button class="tam'+(i===1||p.tamanhos.length===1?" sel":"")+'" data-tam="'+esc(t)+'">'+esc(t)+"</button>";}).join("")+"</div>"+
+      '<button class="add"'+(p.esgotado?" disabled":"")+">"+(p.esgotado?"Esgotado":"Colocar na sacola")+"</button></div>";
+    card.querySelector("img").src=p.fotoSrc||"";
     card.querySelectorAll(".tam").forEach(function(b){b.onclick=function(){card.querySelectorAll(".tam").forEach(function(x){x.classList.remove("sel");});b.classList.add("sel");};});
     card.querySelector(".add").onclick=function(){
+      if(p.esgotado)return;
       var tam=card.querySelector(".tam.sel").dataset.tam;
-      sacola.push({nome:p.nome,tam:tam});atualizarSacola();toast(p.nome+" ("+tam+") na sacola ♡");
+      sacola.push({nome:p.nome,tam:tam,preco:p.preco});atualizarSacola();toast(p.nome+" ("+tam+") na sacola ♡");
     };
     grade.appendChild(card);
   });
@@ -247,7 +290,7 @@ function atualizarSacola(){
   el.innerHTML=sacola.length?"":"<p>Sua sacola está vazia. Escolha um look na coleção!</p>";
   sacola.forEach(function(item,i){
     var d=document.createElement("div");d.className="item-sacola";
-    d.innerHTML="<span><b>"+item.nome+"</b><br><small>Tamanho "+item.tam+"</small></span>";
+    d.innerHTML="<span><b>"+esc(item.nome)+"</b><br><small>Tamanho "+esc(item.tam)+(item.preco?" · "+esc(item.preco):"")+"</small></span>";
     var rm=document.createElement("button");rm.textContent="remover";
     rm.onclick=function(){sacola.splice(i,1);atualizarSacola();};
     d.appendChild(rm);el.appendChild(d);
@@ -257,7 +300,7 @@ document.getElementById("abrir-sacola").onclick=function(){document.getElementBy
 document.getElementById("fechar-sacola").onclick=document.getElementById("gaveta-fundo").onclick=function(){document.getElementById("gaveta").classList.remove("aberta");};
 document.getElementById("pedir-whats").onclick=function(){
   if(!sacola.length){toast("Coloque um look na sacola primeiro ♡");return;}
-  var linhas=sacola.map(function(i){return "• "+i.nome+" — tamanho "+i.tam;}).join("\n");
+  var linhas=sacola.map(function(i){return "• "+i.nome+" — tamanho "+i.tam+(i.preco?" — "+i.preco:"");}).join("\n");
   var msg="Oi, VFit Store! Quero pedir:\n"+linhas+"\nPode me passar os valores e a entrega?";
   window.open("https://wa.me/"+WHATS_EXEMPLO+"?text="+encodeURIComponent(msg),"_blank");
 };
