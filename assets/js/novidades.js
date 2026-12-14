@@ -2,6 +2,9 @@
    Para anunciar uma melhoria: adicione um item NOVO no TOPO da lista,
    com id único, data, título, texto simples e comoUsar. */
 window.VFIT_NOVIDADES = [
+  { id: "ajuste-visual-14-12", data: "14/12/2026", titulo: "Página mais alinhada e profissional",
+    texto: "Centralizamos os botões, tiramos os ícones das categorias para deixar a página mais limpa e trocamos o presente da Amiga Secreta por um desenho mais delicado.",
+    comoUsar: "É só abrir a página da loja e conferir o visual novo." },
   { id: "vitrine-viva", data: "14/12/2026", titulo: "Sua vitrine viva chegou",
     texto: "Você mesma posta foto e legenda e a página atualiza na hora, como uma rede social da sua loja.",
     comoUsar: "Aqui no painel, escolha a foto, escreva a legenda e toque em Publicar." },

@@ -26,13 +26,13 @@ nav{margin-left:auto;display:flex;gap:18px}nav a{color:#fff;text-decoration:none
 .hero h1{font-family:Archivo,'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;font-size:clamp(2.6rem,7vw,4.6rem);line-height:.98;margin:18px 0 8px;text-transform:uppercase}
 .hero h1 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;font-weight:400;text-transform:none;color:var(--rosa2);font-size:1.25em}
 .hero p{font-size:1.12rem;color:#ffd7ea;max-width:32rem}
-.hero-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-block;border-radius:999px;padding:14px 26px;font-weight:800;text-decoration:none;border:2px solid var(--rosa)}
+.hero-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;justify-content:center}
+.btn{display:inline-block;border-radius:999px;padding:14px 26px;font-weight:800;text-decoration:none;border:2px solid var(--rosa);text-align:center}
 .btn-rosa{background:var(--rosa);color:#fff}.btn-vazado{background:transparent;color:#fff;border-color:#fff}
 .hero-foto{border-radius:28px;overflow:hidden;transform:rotate(2deg);border:6px solid #fff;box-shadow:0 30px 60px rgba(0,0,0,.5)}
 .hero-foto img{aspect-ratio:4/5;object-fit:cover;width:100%}
 .coracoes{position:absolute;color:var(--rosa2);opacity:.5;font-size:2rem;pointer-events:none}
-@media(max-width:820px){.hero-in{grid-template-columns:1fr;padding-top:36px}.hero-foto{max-width:420px}}
+@media(max-width:820px){.hero-in{grid-template-columns:1fr;padding-top:36px}.hero-foto{max-width:420px;margin:0 auto;width:100%}}
 section{max-width:1180px;margin:auto;padding:64px 20px}
 h2{font-family:Archivo,'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.02}
 h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;font-weight:400;text-transform:none;color:var(--rosa);font-size:1.3em}
@@ -40,15 +40,14 @@ h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;fo
 .campanha{background:linear-gradient(120deg,var(--rosa),#c4005f);border-radius:32px;color:#fff;padding:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
 .campanha h2{color:#fff}.campanha .script{color:#ffe3f1}
 .campanha p{color:#ffe3f1;font-size:1.08rem;margin:14px 0 24px}
-.campanha .btn{background:#111;border-color:#111;color:#fff}
-.presente{font-size:7rem;text-align:center;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
-@media(max-width:820px){.campanha{grid-template-columns:1fr;padding:32px 24px}.presente{font-size:4.5rem}}
+.campanha .btn{background:#111;border-color:#111;color:#fff;display:block;width:fit-content;margin:0 auto}
+.presente{text-align:center;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}.presente svg{width:min(190px,52vw);height:auto}
+@media(max-width:820px){.campanha{grid-template-columns:1fr;padding:32px 24px}.presente svg{width:132px}}
 .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.cat{border:2px solid #ffd0e6;background:var(--creme);border-radius:20px;padding:22px 10px;text-align:center;font-weight:800;font-family:Archivo,'Arial Black',Arial,sans-serif;text-transform:uppercase;font-size:.92rem}
-.cat span{display:block;font-size:1.9rem;margin-bottom:8px}
+.cat{border:2px solid #ffd0e6;background:var(--creme);border-radius:20px;padding:20px 10px;text-align:center;font-weight:800;font-family:Archivo,'Arial Black',Arial,sans-serif;text-transform:uppercase;font-size:.92rem;display:grid;place-items:center;min-height:64px}
 .cat:hover,.cat.ativa{background:var(--preto);color:#fff;border-color:var(--preto)}
 @media(max-width:820px){.cats{grid-template-columns:repeat(2,1fr)}.cat:last-child{grid-column:span 2}}
-.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;justify-content:center}
 .filtro{border:2px solid var(--preto);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700}
 .filtro.ativa{background:var(--rosa);border-color:var(--rosa);color:#fff}
 .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -58,7 +57,7 @@ h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;fo
 .tag{position:absolute;left:12px;top:12px;background:rgba(17,17,17,.75);color:#fff;font-size:.72rem;font-weight:700;padding:5px 10px;border-radius:999px}
 .peca-corpo{padding:16px}.peca h3{font-family:Archivo,'Arial Black',Arial,sans-serif;font-size:1.05rem}
 .peca p{color:var(--cinza);font-size:.9rem;margin:6px 0 12px}
-.tamanhos{display:flex;gap:6px;margin-bottom:12px}
+.tamanhos{display:flex;gap:6px;margin-bottom:12px;justify-content:center;flex-wrap:wrap}
 .tam{border:1.5px solid #e5b8d2;background:#fff;border-radius:10px;padding:6px 11px;font-weight:700;font-size:.85rem}
 .tam.sel{background:var(--preto);color:#fff;border-color:var(--preto)}
 .add{width:100%;background:var(--rosa);color:#fff;border:0;border-radius:999px;padding:12px;font-weight:800}
@@ -71,7 +70,7 @@ h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;fo
 .avatar{width:42px;height:42px;border-radius:50%;background:var(--rosa);display:grid;place-items:center;font-family:Archivo,'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;color:#fff}
 .post-cab b{display:block}.post-cab small{color:#aaa}
 .post img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.post-corpo{padding:14px 16px}.post-acoes{display:flex;gap:16px;margin-bottom:10px}
+.post-corpo{padding:14px 16px}.post-acoes{display:flex;gap:16px;margin-bottom:10px;justify-content:center}
 .post-acoes button{background:none;border:0;color:#fff;font-weight:700;padding:0}
 .post-acoes button.curtido{color:var(--rosa)}
 .comentarios{margin-top:10px;display:grid;gap:6px;font-size:.92rem;color:#ddd}
@@ -80,6 +79,7 @@ h2 .script{font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;fo
 .form-coment button{background:var(--rosa);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800}
 .sobre{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
 .sobre img{border-radius:28px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.sobre .btn{display:block;width:fit-content;margin:0 auto}
 @media(max-width:820px){.sobre{grid-template-columns:1fr}}
 footer{background:var(--preto);color:#fff;text-align:center;padding:48px 20px}
 footer .logo{font-size:2.2rem}footer p{color:#bbb;margin:10px 0}
@@ -128,7 +128,7 @@ footer a{color:var(--rosa2)}
       <p>Fim de ano chegou e o presente que ela vai amar usar é um look novo. Monte a sacola, escolha o tamanho e peça pelo WhatsApp — a gente separa com carinho pra você.</p>
       <a class="btn" href="#colecao">Escolher o presente</a>
     </div>
-    <div class="presente" aria-hidden="true">🎁</div>
+    <div class="presente" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M100 62c-14-24-44-30-52-14-7 14 10 22 52 14z"/><path d="M100 62c14-24 44-30 52-14 7 14-10 22-52 14z"/><path d="M100 62v18"/><rect x="34" y="80" width="132" height="24" rx="4"/><path d="M46 104v62a8 8 0 0 0 8 8h92a8 8 0 0 0 8-8v-62"/><path d="M100 80v94" stroke="#ffd7ea"/><path d="M34 92h132" stroke="#ffd7ea" stroke-width="2"/><circle cx="100" cy="62" r="5" fill="#fff" stroke="none"/><path d="M58 132h28M114 132h28M58 150h28M114 150h28" stroke="#ffd7ea" stroke-width="2" opacity=".65"/></svg></div>
   </div>
 </section>
 
@@ -186,7 +186,7 @@ var WHATS_EXEMPLO="5583000000000"; /* TROCAR pelo WhatsApp real da VFit Store */
 var F=window.VFIT_FOTOS||{};
 document.querySelectorAll("[data-foto]").forEach(function(img){img.src=F[img.dataset.foto]||"";});
 
-var CATS=[["conjuntos","Conjuntos","👚"],["leggings","Leggings","🩳"],["tops","Tops","🎽"],["macacoes","Macacões","✨"],["acessorios","Acessórios","🎒"]];
+var CATS=[["conjuntos","Conjuntos"],["leggings","Leggings"],["tops","Tops"],["macacoes","Macacões"],["acessorios","Acessórios"]];
 var PECAS=[
  {nome:"Conjunto Rosa Power",cat:"conjuntos",foto:"foto2",desc:"Top + legging cintura alta, tecido que não marca."},
  {nome:"Legging Pink Motion",cat:"leggings",foto:"foto3",desc:"Compressão na medida e bolso lateral pro celular."},
@@ -203,7 +203,7 @@ var filtro="todas", sacola=[];
 var catsEl=document.getElementById("cats");
 CATS.forEach(function(c){
   var b=document.createElement("button");b.className="cat";b.dataset.cat=c[0];
-  b.innerHTML="<span>"+c[2]+"</span>"+c[1];
+  b.textContent=c[1];
   b.onclick=function(){filtro=c[0];render();document.getElementById("colecao").scrollIntoView({behavior:"smooth"});};
   catsEl.appendChild(b);
 });
