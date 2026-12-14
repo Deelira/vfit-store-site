@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel VFit Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,900&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#ff2e88;--preto:#111;--creme:#fff5fa}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--creme);color:var(--preto)}
+.caixa{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+.logo{font-family:Archivo,'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;font-size:2.2rem;color:var(--rosa);text-align:center}
+.logo small{display:block;font-family:'Great Vibes','Segoe Script',cursive;font-style:normal;font-weight:400;font-size:1.3rem;color:var(--preto);margin-top:-10px}
+.cartao{background:#fff;border:1px solid #ffd0e6;border-radius:24px;padding:24px;margin-top:22px}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input,textarea{width:100%;border:1.5px solid #e5b8d2;border-radius:14px;padding:13px 16px;font:inherit}
+.btn{width:100%;background:var(--rosa);color:#fff;border:0;border-radius:999px;padding:15px;font-weight:900;margin-top:18px;font-size:1rem}
+.btn-preto{background:var(--preto)}
+.erro{color:#c4005f;font-weight:700;margin-top:12px;display:none}
+.topo-painel{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.sino{position:relative;background:#fff;border:1.5px solid #ffd0e6;border-radius:50%;width:46px;height:46px;font-size:1.2rem}
+.selo{position:absolute;top:-4px;right:-4px;background:#e0245e;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:.72rem;font-weight:900;display:grid;place-items:center;padding:0 5px}
+.novidade{border-bottom:1px solid #f3d7e7;padding:14px 0}.novidade:last-child{border:0}
+.novidade b{font-family:Archivo,'Arial Black',Arial,sans-serif}.novidade small{color:#888;display:block}
+.novo{background:var(--rosa);color:#fff;border-radius:999px;font-size:.68rem;font-weight:900;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.como{background:var(--creme);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem}
+.post-admin{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f3d7e7}
+.post-admin img{width:56px;height:56px;object-fit:cover;border-radius:14px}
+.post-admin button{margin-left:auto;background:none;border:0;color:#c4005f;font-weight:800}
+#previa{border-radius:16px;margin-top:12px;display:none;width:100%;aspect-ratio:4/3;object-fit:cover}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<div class="caixa">
+  <div class="logo">VFit ♡<small>Store · painel da loja</small></div>
+
+  <div class="cartao" id="tela-login">
+    <h2 style="font-family:Archivo">Entrar no painel</h2>
+    <form id="form-login" novalidate>
+      <label for="usuario">Usuário</label><input id="usuario" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="erro" id="erro-login">Usuário ou senha incorretos. Tente de novo.</p>
+    </form>
+  </div>
+
+  <div id="painel" class="oculto">
+    <div class="topo-painel">
+      <h2 style="font-family:Archivo">Olá, VFit! ♡</h2>
+      <button class="sino" id="sino" aria-label="Novidades do painel">🔔<span class="selo oculto" id="selo-novidades"></span></button>
+    </div>
+
+    <div class="cartao oculto" id="central">
+      <h3 style="font-family:Archivo">Novidades do seu painel</h3>
+      <div id="lista-novidades"></div>
+    </div>
+
+    <div class="cartao">
+      <h3 style="font-family:Archivo">Postar na vitrine viva</h3>
+      <form id="form-post" novalidate>
+        <label for="foto">Foto do look</label>
+        <input id="foto" type="file" accept="image/*">
+        <img id="previa" alt="Prévia da foto">
+        <label for="legenda">Legenda</label>
+        <textarea id="legenda" rows="3" placeholder="Ex.: Chegou conjunto novo, meninas! Venha escolher seu look!" required></textarea>
+        <button class="btn" type="submit">Publicar na vitrine</button>
+      </form>
+    </div>
+
+    <div class="cartao">
+      <h3 style="font-family:Archivo">Posts da vitrine</h3>
+      <div id="posts-admin"></div>
+    </div>
+
+    <button class="btn btn-preto" id="sair">Sair do painel</button>
+  </div>
+</div>
+
+<script src="assets/js/fotos.js"></script>
+<script src="assets/js/novidades.js"></script>
+<script>
+(function(){
+"use strict";
+/* Login de demonstração deste modelo — na versão oficial, login real da loja. */
+var DEMO={usuario:"vfit",senha:"demo123"};
+var CHAVE="vfit_posts_v1", SESSAO="vfit_admin_logado", LIDAS="vfit_novidades_lidas";
+var F=window.VFIT_FOTOS||{};
+
+function postsPadrao(){return[
+ {id:"p1",foto:"foto2",legenda:"Chegou conjunto novo, meninas! Rosa power pra treinar linda. Venha escolher seu look!",curtidas:12,comentarios:[{nome:"Cliente VFit",texto:"Amei essa cor!"}]},
+ {id:"p2",foto:"foto7",legenda:"O presente da Amiga Secreta está aqui na VFit. Monte a sacola e peça pelo WhatsApp!",curtidas:8,comentarios:[]},
+ {id:"p3",foto:"foto6",legenda:"Macacão novo na loja: peça única, conforto o treino inteiro.",curtidas:15,comentarios:[{nome:"Cliente VFit",texto:"Tem no tamanho G?"}]}
+];}
+function lerPosts(){try{var p=JSON.parse(localStorage.getItem(CHAVE));return Array.isArray(p)&&p.length?p:postsPadrao();}catch(e){return postsPadrao();}}
+function salvarPosts(p){try{localStorage.setItem(CHAVE,JSON.stringify(p));}catch(e){}}
+
+var telaLogin=document.getElementById("tela-login"),painel=document.getElementById("painel");
+function mostrarPainel(){telaLogin.classList.add("oculto");painel.classList.remove("oculto");renderPosts();renderNovidades();}
+if(localStorage.getItem(SESSAO)==="1"){mostrarPainel();}
+
+document.getElementById("form-login").onsubmit=function(ev){
+  ev.preventDefault();
+  var u=document.getElementById("usuario").value.trim().toLowerCase();
+  var s=document.getElementById("senha").value;
+  if(u===DEMO.usuario&&s===DEMO.senha){localStorage.setItem(SESSAO,"1");mostrarPainel();}
+  else{document.getElementById("erro-login").style.display="block";}
+};
+document.getElementById("sair").onclick=function(){localStorage.removeItem(SESSAO);location.reload();};
+
+/* Central de notificações */
+function lidas(){try{return JSON.parse(localStorage.getItem(LIDAS))||[];}catch(e){return[];}}
+function renderNovidades(){
+  var lista=window.VFIT_NOVIDADES||[],ja=lidas();
+  var naoLidas=lista.filter(function(n){return ja.indexOf(n.id)<0;}).length;
+  var selo=document.getElementById("selo-novidades");
+  selo.textContent=naoLidas;selo.classList.toggle("oculto",naoLidas===0);
+  document.getElementById("lista-novidades").innerHTML=lista.map(function(n){
+    return '<div class="novidade"><small>'+n.data+'</small><b>'+n.titulo+'</b>'+(ja.indexOf(n.id)<0?'<span class="novo">Novo</span>':"")+
+      "<p>"+n.texto+'</p><p class="como"><b>Como usar:</b> '+n.comoUsar+"</p></div>";
+  }).join("");
+}
+document.getElementById("sino").onclick=function(){
+  var central=document.getElementById("central");
+  central.classList.toggle("oculto");
+  if(!central.classList.contains("oculto")){
+    localStorage.setItem(LIDAS,JSON.stringify((window.VFIT_NOVIDADES||[]).map(function(n){return n.id;})));
+    renderNovidades();
+  }
+};
+
+/* Postar na vitrine */
+var fotoData="";
+document.getElementById("foto").onchange=function(ev){
+  var arq=ev.target.files[0];if(!arq)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){fotoData=leitor.result;var p=document.getElementById("previa");p.src=fotoData;p.style.display="block";};
+  leitor.readAsDataURL(arq);
+};
+document.getElementById("form-post").onsubmit=function(ev){
+  ev.preventDefault();
+  var legenda=document.getElementById("legenda").value.trim();if(!legenda)return;
+  var posts=lerPosts();
+  posts.unshift({id:"p"+Date.now(),foto:"foto2",fotoData:fotoData||"",legenda:legenda,curtidas:0,comentarios:[]});
+  salvarPosts(posts);
+  document.getElementById("legenda").value="";fotoData="";
+  document.getElementById("previa").style.display="none";document.getElementById("foto").value="";
+  renderPosts();alert("Post publicado na vitrine! ♡");
+};
+function renderPosts(){
+  var el=document.getElementById("posts-admin");el.innerHTML="";
+  lerPosts().forEach(function(post){
+    var d=document.createElement("div");d.className="post-admin";
+    d.innerHTML='<img alt=""><span>'+post.legenda+"<br><small>♥ "+post.curtidas+" · "+post.comentarios.length+" comentários</small></span>";
+    d.querySelector("img").src=post.fotoData||F[post.foto]||"";
+    var rm=document.createElement("button");rm.textContent="excluir";
+    rm.onclick=function(){salvarPosts(lerPosts().filter(function(p){return p.id!==post.id;}));renderPosts();};
+    d.appendChild(rm);el.appendChild(d);
+  });
+}
+})();
+</script>
+</body>
+</html>
