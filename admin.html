@@ -436,5 +436,19 @@ function renderPosts(){
 </script>
 <script>window.LOJA_PLUS_CONFIG={"prefixo": "vfit", "whats": "5583000000000", "cupomCodigo": "VFIT10", "cupomPct": 10, "grade": "#grade", "cartao": ".peca", "sacolaItens": "#itens-sacola", "abrirSacola": "#abrir-sacola", "enviarPedido": "#pedir-whats", "painel": "#painel", "cores": {"fundo": "#ffffff", "texto": "#111111", "suave": "#5b5560", "destaque": "#d8116d", "sobreDestaque": "#ffffff", "borda": "#f0b9d4", "seloFundo": "#fff5fa"}};</script>
 <script src="assets/js/loja-plus.js"></script>
+<script data-metrica-sistema="vfit">
+(function(){var S="vfit",U="https://xlwtwfnfkpsuktjhlraf.supabase.co",K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhsd3R3Zm5ma3BzdWt0amhscmFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMDQzNzYsImV4cCI6MjExMjc4MDM3Nn0.DLoYZyDZ_XPxQNxi18AHWFb4iXtd4M3XQC3ZCZlpp-Q";
+window.metricaSistema=function(t){try{fetch(U+"/rest/v1/rpc/registrar_metrica_sistema",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify({p_sistema:S,p_tipo:t}),keepalive:true}).catch(function(){})}catch(e){}};
+var adm=/admin/.test(location.pathname);
+if(!adm){var k="metrica-visita-"+S;try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");metricaSistema("visita")}}catch(e){metricaSistema("visita")}}
+function checarLogin(){setTimeout(function(){var p=document.querySelector('input[type=password]');if(!p||p.offsetParent===null)metricaSistema("login")},700)}
+document.addEventListener("submit",function(){if(adm)checarLogin()},true);
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button,a");if(!b)return;var t=(b.textContent||"").trim().toLowerCase();
+if(/adicionar|comprar|presentear|quero esse/.test(t)&&!/carrinho/.test(t)){metricaSistema("produto_adicionado");var ck="metrica-carrinho-"+S;try{if(!sessionStorage.getItem(ck)){sessionStorage.setItem(ck,"1");metricaSistema("carrinho_criado")}}catch(x){}}
+if(/finalizar|enviar pedido|confirmar.*pix|já paguei|ja paguei/.test(t))metricaSistema("pedido_finalizado");
+if(adm&&/entrar|login|acessar/.test(t))checarLogin();
+},true);
+})();
+</script>
 </body>
 </html>
